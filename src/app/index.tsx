@@ -14,7 +14,12 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function HomeScreen() {
-  const [currentTime, setCurrentTime] = useState("00:00");
+  const [time, setTime] = useState({
+    hours: "00",
+    minutes: "00",
+    seconds: "00",
+  });
+  const [dateStr, setDateStr] = useState("");
   const [formVisible, setFormVisible] = useState(false);
   const { alarms, addAlarm, deleteAlarm, toggleAlarm } = useAlarms();
 
@@ -25,9 +30,19 @@ export default function HomeScreen() {
   useEffect(() => {
     const updateTime = () => {
       const now = new Date();
-      const hours = String(now.getHours()).padStart(2, "0");
-      const minutes = String(now.getMinutes()).padStart(2, "0");
-      setCurrentTime(`${hours}:${minutes}`);
+      setTime({
+        hours: String(now.getHours()).padStart(2, "0"),
+        minutes: String(now.getMinutes()).padStart(2, "0"),
+        seconds: String(now.getSeconds()).padStart(2, "0"),
+      });
+      setDateStr(
+        now.toLocaleDateString("id-ID", {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        }),
+      );
     };
 
     updateTime(); // Update immediately
@@ -48,15 +63,44 @@ export default function HomeScreen() {
     },
     clockContainer: {
       alignItems: "center",
-      paddingVertical: 40,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.border || "#e0e0e0",
+      paddingVertical: 50,
+      paddingHorizontal: 20,
+      backgroundColor: colors.card || "#f9f9f9",
+      borderBottomLeftRadius: 40,
+      borderBottomRightRadius: 40,
+      shadowColor: "#000",
+      shadowOffset: { width: 0, height: 8 },
+      shadowOpacity: 0.1,
+      shadowRadius: 15,
+      elevation: 5,
+      marginBottom: 20,
+    },
+    dateText: {
+      fontSize: 14,
+      color: colors.tabIconDefault || "#888",
+      textTransform: "uppercase",
+      letterSpacing: 2,
+      marginBottom: 12,
+      fontWeight: "700",
+    },
+    timeWrapper: {
+      flexDirection: "row",
+      alignItems: "baseline",
     },
     clockText: {
-      fontSize: 64,
+      fontSize: 80,
       fontWeight: "bold",
       color: colors.text,
       fontVariant: ["tabular-nums"],
+      letterSpacing: -2,
+    },
+    secondsText: {
+      fontSize: 36,
+      fontWeight: "700",
+      color: colors.tint || "#4caf50",
+      fontVariant: ["tabular-nums"],
+      marginLeft: 4,
+      marginBottom: 8,
     },
     content: {
       flex: 1,
@@ -95,7 +139,13 @@ export default function HomeScreen() {
     <SafeAreaView style={styles.container}>
       {/* Digital Clock */}
       <View style={styles.clockContainer}>
-        <Text style={styles.clockText}>{currentTime}</Text>
+        <Text style={styles.dateText}>{dateStr}</Text>
+        <View style={styles.timeWrapper}>
+          <Text style={styles.clockText}>
+            {time.hours}:{time.minutes}
+          </Text>
+          <Text style={styles.secondsText}>{time.seconds}</Text>
+        </View>
       </View>
 
       {/* Alarms List */}
