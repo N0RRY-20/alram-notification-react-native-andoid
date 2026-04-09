@@ -1,5 +1,5 @@
 import { Colors } from "@/constants/theme";
-import { Alarm } from "@/hooks/use-alarms";
+import { Alarm, ALARM_SOUNDS } from "@/hooks/use-alarms";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import React, { useState } from "react";
 import {
@@ -32,6 +32,7 @@ export const AlarmForm: React.FC<AlarmFormProps> = ({
   const [selectedDays, setSelectedDays] = useState<string[]>(
     initialAlarm?.days || [],
   );
+  const [sound, setSound] = useState(initialAlarm?.sound || "bell.mp3");
 
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme === "dark" ? "dark" : "light"];
@@ -48,6 +49,7 @@ export const AlarmForm: React.FC<AlarmFormProps> = ({
       label,
       enabled: initialAlarm?.enabled ?? true,
       days: selectedDays,
+      sound,
     });
     onClose();
   };
@@ -56,6 +58,7 @@ export const AlarmForm: React.FC<AlarmFormProps> = ({
     setTime(initialAlarm?.time || "07:00");
     setLabel(initialAlarm?.label || "");
     setSelectedDays(initialAlarm?.days || []);
+    setSound(initialAlarm?.sound || "bell.mp3");
     onClose();
   };
 
@@ -197,6 +200,29 @@ export const AlarmForm: React.FC<AlarmFormProps> = ({
                   ]}
                 >
                   {day}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          <Text style={styles.label}>Alarm Sound</Text>
+          <View style={styles.daysContainer}>
+            {ALARM_SOUNDS.map((s) => (
+              <TouchableOpacity
+                key={s.value}
+                style={[
+                  styles.dayBtn,
+                  sound === s.value && styles.dayBtnSelected,
+                ]}
+                onPress={() => setSound(s.value)}
+              >
+                <Text
+                  style={[
+                    styles.dayBtnText,
+                    sound === s.value && styles.dayBtnTextSelected,
+                  ]}
+                >
+                  {s.label}
                 </Text>
               </TouchableOpacity>
             ))}

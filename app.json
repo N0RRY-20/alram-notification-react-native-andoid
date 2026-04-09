@@ -35,6 +35,19 @@
             "imageWidth": 76
           }
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/icon.png",
+          "color": "#4caf50",
+          "defaultChannel": "alarm-channel",
+          "sounds": [
+            "./assets/sounds/bell.mp3",
+            "./assets/sounds/fajr_128_44.mp3"
+          ],
+          "enableBackgroundRemoteNotifications": false
+        }
       ]
     ],
     "experiments": {

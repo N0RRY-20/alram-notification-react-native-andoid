@@ -1,3 +1,7 @@
+import {
+  cancelAlarmNotification,
+  scheduleAlarmNotification,
+} from "@/hooks/use-notifications";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useState } from "react";
 
@@ -7,7 +11,14 @@ export interface Alarm {
   label: string;
   enabled: boolean;
   days: string[]; // Hari: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']
+  sound: string; // Nama file sound: 'bell.mp3' | 'fajr_128_44.mp3'
+  notificationId?: string; // ID notifikasi yang terjadwal
 }
+
+export const ALARM_SOUNDS = [
+  { label: "Bell", value: "bell.mp3" },
+  { label: "Fajr", value: "fajr_128_44.mp3" },
+];
 
 const ALARM_STORAGE_KEY = "alarms";
 
@@ -45,11 +56,27 @@ export const useAlarms = () => {
     }
   };
 
-  // Tambah alarm baru
+  // Tambah alarm baru + schedule notification
   const addAlarm = async (alarm: Omit<Alarm, "id">) => {
+    let notificationId: string | undefined;
+
+    if (alarm.enabled) {
+      try {
+        notificationId = await scheduleAlarmNotification(
+          Date.now().toString(),
+          alarm.time,
+          alarm.label,
+          alarm.sound,
+        );
+      } catch (e) {
+        console.error("Failed to schedule notification:", e);
+      }
+    }
+
     const newAlarm: Alarm = {
       ...alarm,
       id: Date.now().toString(),
+      notificationId,
     };
     const updated = [...alarms, newAlarm];
     await saveAlarms(updated);
@@ -64,18 +91,55 @@ export const useAlarms = () => {
     await saveAlarms(updated);
   };
 
-  // Hapus alarm
+  // Hapus alarm + cancel notification
   const deleteAlarm = async (id: string) => {
-    const updated = alarms.filter((alarm) => alarm.id !== id);
+    const alarm = alarms.find((a) => a.id === id);
+    if (alarm?.notificationId) {
+      try {
+        await cancelAlarmNotification(alarm.notificationId);
+      } catch (e) {
+        console.error("Failed to cancel notification:", e);
+      }
+    }
+    const updated = alarms.filter((a) => a.id !== id);
     await saveAlarms(updated);
   };
 
-  // Toggle alarm enabled/disabled
+  // Toggle alarm on/off + schedule/cancel notification
   const toggleAlarm = async (id: string) => {
     const alarm = alarms.find((a) => a.id === id);
-    if (alarm) {
-      await updateAlarm(id, { enabled: !alarm.enabled });
+    if (!alarm) return;
+
+    let notificationId = alarm.notificationId;
+
+    if (alarm.enabled) {
+      // Matikan: cancel notification
+      if (notificationId) {
+        try {
+          await cancelAlarmNotification(notificationId);
+        } catch (e) {
+          console.error("Failed to cancel notification:", e);
+        }
+        notificationId = undefined;
+      }
+    } else {
+      // Nyalakan: schedule notification
+      try {
+        notificationId = await scheduleAlarmNotification(
+          alarm.id,
+          alarm.time,
+          alarm.label,
+          alarm.sound,
+        );
+      } catch (e) {
+        console.error("Failed to schedule notification:", e);
+      }
     }
+
+    await updateAlarm(id, {
+      enabled: !alarm.enabled,
+      notificationId,
+    });
   };
 
   return {
